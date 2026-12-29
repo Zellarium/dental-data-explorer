@@ -4,18 +4,9 @@ import Layout from "./components/layout/Layout";
 import Dashboard from "./features/dashboard/Dashboard";
 import CaseExplorer from "./features/case-explorer/CaseExplorer";
 import CaseDetails from "./features/case-details/CaseDetails";
+import Analytics from "./features/analytics/Analytics";
 
 import "./App.css";
-
-/** Отображает временную страницу нереализованного модуля. */
-function ModulePlaceholder({ title }: { title: string }) {
-  return (
-    <section className="page-heading">
-      <h1>{title}</h1>
-      <p>Модуль ещё не реализован.</p>
-    </section>
-  );
-}
 
 /** Определяет маршруты приложения. */
 export default function App() {
@@ -29,10 +20,7 @@ export default function App() {
 
           <Route path="cases/:caseId" element={<CaseDetails />} />
 
-          <Route
-            path="analytics"
-            element={<ModulePlaceholder title="Аналитика" />}
-          />
+          <Route path="analytics" element={<Analytics />} />
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
