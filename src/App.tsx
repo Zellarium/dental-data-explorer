@@ -1,12 +1,19 @@
+import { lazy } from "react";
+
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import Layout from "./components/layout/Layout";
 import Dashboard from "./features/dashboard/Dashboard";
-import CaseExplorer from "./features/case-explorer/CaseExplorer";
-import CaseDetails from "./features/case-details/CaseDetails";
-import Analytics from "./features/analytics/Analytics";
 
 import "./App.css";
+
+const CaseExplorer = lazy(
+  () => import("./features/case-explorer/CaseExplorer"),
+);
+
+const CaseDetails = lazy(() => import("./features/case-details/CaseDetails"));
+
+const Analytics = lazy(() => import("./features/analytics/Analytics"));
 
 /** Определяет маршруты приложения. */
 export default function App() {
