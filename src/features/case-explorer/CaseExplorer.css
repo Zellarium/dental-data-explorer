@@ -123,3 +123,38 @@
   text-align: center;
   color: var(--muted);
 }
+
+.case-table-scroll {
+  overflow-anchor: none;
+}
+
+.virtualized-table {
+  table-layout: fixed;
+}
+
+.virtualized-table thead th {
+  height: 44px;
+  padding: 0 10px;
+}
+
+.virtualized-table .case-data-row {
+  height: 56px;
+}
+
+.virtualized-table .case-data-row td {
+  height: 56px;
+  padding: 0 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.virtualized-table .virtual-spacer td {
+  padding: 0;
+  border: 0;
+  line-height: 0;
+}
+
+.virtualized-table .virtual-spacer:hover {
+  background: transparent;
+}

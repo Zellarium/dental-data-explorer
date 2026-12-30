@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { Link } from "react-router-dom";
 
 import type { DentalCase } from "../../types/dental-case";
@@ -6,14 +7,17 @@ import { getModalityCount } from "../../utils/case-utils";
 interface CaseRowProps {
   item: DentalCase;
   search: string;
+  index: number;
 }
 
-/** Отображает строку клинического случая. */
-export default function CaseRow({ item, search }: CaseRowProps) {
+/** Отображает мемоизированную строку клинического случая. */
+const CaseRow = memo(function CaseRow({ item, search, index }: CaseRowProps) {
   const modalityCount = getModalityCount(item);
+  const diagnosisText = item.diagnosis.join(", ");
+  const complaintText = item.chiefComplaint ?? "Нет данных";
 
   return (
-    <tr>
+    <tr className="case-data-row" aria-rowindex={index + 2}>
       <td>
         <Link
           className="case-link"
@@ -28,9 +32,10 @@ export default function CaseRow({ item, search }: CaseRowProps) {
 
       <td>{item.patientId}</td>
       <td>{item.checkupDate}</td>
-      <td>{item.diagnosis.join(", ")}</td>
 
-      <td>{item.chiefComplaint ?? "Нет данных"}</td>
+      <td title={diagnosisText}>{diagnosisText}</td>
+
+      <td title={complaintText}>{complaintText}</td>
 
       <td>{item.photographs.length}</td>
       <td>{item.radiographs.length}</td>
@@ -49,4 +54,6 @@ export default function CaseRow({ item, search }: CaseRowProps) {
       </td>
     </tr>
   );
-}
+});
+
+export default CaseRow;

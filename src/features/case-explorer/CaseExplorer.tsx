@@ -1,10 +1,11 @@
+import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import { dentalDataset } from "../../data/dataset";
 
 import { filterCases, sortCases } from "../../utils/case-utils";
 
-import CaseRow from "./CaseRow";
+import VirtualizedCaseTable from "./VirtualizedCaseTable";
 import "./CaseExplorer.css";
 
 /** Отображает таблицу, поиск, фильтры и сортировку. */
@@ -19,18 +20,29 @@ export default function CaseExplorer() {
 
   const direction = searchParams.get("direction") === "desc" ? "desc" : "asc";
 
-  const diagnoses = [
-    ...new Set(dentalDataset.flatMap((item) => item.diagnosis)),
-  ].sort((a, b) => a.localeCompare(b, "ru-RU"));
+  const diagnoses = useMemo(
+    () =>
+      [...new Set(dentalDataset.flatMap((item) => item.diagnosis))].sort(
+        (a, b) => a.localeCompare(b, "ru-RU"),
+      ),
+    [],
+  );
 
-  const filteredCases = filterCases(dentalDataset, {
-    query,
-    diagnosis,
-    split,
-    modality,
-  });
+  const filteredCases = useMemo(
+    () =>
+      filterCases(dentalDataset, {
+        query,
+        diagnosis,
+        split,
+        modality,
+      }),
+    [query, diagnosis, split, modality],
+  );
 
-  const sortedCases = sortCases(filteredCases, sortBy, direction);
+  const sortedCases = useMemo(
+    () => sortCases(filteredCases, sortBy, direction),
+    [filteredCases, sortBy, direction],
+  );
 
   const queryString = searchParams.toString();
   const detailsSearch = queryString ? `?${queryString}` : "";
@@ -158,37 +170,7 @@ export default function CaseExplorer() {
           </span>
         </div>
 
-        <div className="case-table-scroll">
-          <table className="case-table">
-            <thead>
-              <tr>
-                <th>Случай</th>
-                <th>Пациент</th>
-                <th>Дата</th>
-                <th>Диагноз</th>
-                <th>Жалоба</th>
-                <th>Фото</th>
-                <th>Рентген</th>
-                <th>Выборка</th>
-                <th>Полнота</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {sortedCases.map((item) => (
-                <CaseRow key={item.id} item={item} search={detailsSearch} />
-              ))}
-
-              {sortedCases.length === 0 && (
-                <tr>
-                  <td colSpan={9} className="empty-table">
-                    Записи не найдены
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+        <VirtualizedCaseTable items={sortedCases} search={detailsSearch} />
       </article>
     </section>
   );

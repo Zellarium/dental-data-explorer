@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useMemo, useState } from "react";
 
 import {
   BarChart,
@@ -31,27 +31,76 @@ const SPLIT_COLORS = {
   test: "#374151",
 };
 
-/** Отображает статистику и графики датасета. */
+/** Отображает неизменяемое распределение всего датасета. */
+const DatasetSplitChart = memo(function DatasetSplitChart() {
+  const splitDistribution = useMemo(
+    () =>
+      getSplitDistribution(dentalDataset).map((item) => ({
+        ...item,
+        fill: SPLIT_COLORS[item.name],
+      })),
+    [],
+  );
+
+  return (
+    <article className="panel chart-panel">
+      <h2>Распределение всего датасета</h2>
+
+      <div className="chart-scroll">
+        <div className="chart-frame">
+          <ResponsiveContainer width="100%" height={300}>
+            <PieChart>
+              <Pie
+                data={splitDistribution}
+                dataKey="value"
+                nameKey="name"
+                innerRadius={55}
+                outerRadius={95}
+              />
+
+              <Tooltip />
+              <Legend />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      <p className="chart-note">
+        Распределение по выборкам независимо от выбранного фильтра.
+      </p>
+    </article>
+  );
+});
+
+/** Отображает мемоизированную статистику датасета. */
 export default function Analytics() {
   const [selectedSplit, setSelectedSplit] = useState("all");
 
-  const cases = filterCases(dentalDataset, {
-    query: "",
-    diagnosis: "all",
-    split: selectedSplit,
-    modality: "all",
-  });
+  const cases = useMemo(
+    () =>
+      filterCases(dentalDataset, {
+        query: "",
+        diagnosis: "all",
+        split: selectedSplit,
+        modality: "all",
+      }),
+    [selectedSplit],
+  );
 
-  const diagnosisDistribution = getDiagnosisDistribution(cases);
+  const diagnosisDistribution = useMemo(
+    () => getDiagnosisDistribution(cases),
+    [cases],
+  );
 
-  const modalityAvailability = getModalityAvailability(cases);
+  const modalityAvailability = useMemo(
+    () => getModalityAvailability(cases),
+    [cases],
+  );
 
-  const completenessDistribution = getCompletenessDistribution(cases);
-
-  const splitDistribution = getSplitDistribution(dentalDataset).map((item) => ({
-    ...item,
-    fill: SPLIT_COLORS[item.name],
-  }));
+  const completenessDistribution = useMemo(
+    () => getCompletenessDistribution(cases),
+    [cases],
+  );
 
   const completeCases =
     completenessDistribution.find((item) => item.name === "3/3")?.value ?? 0;
@@ -150,7 +199,6 @@ export default function Analytics() {
                   <CartesianGrid strokeDasharray="3 3" vertical={false} />
 
                   <XAxis dataKey="name" />
-
                   <YAxis allowDecimals={false} />
 
                   <Tooltip />
@@ -204,32 +252,7 @@ export default function Analytics() {
           </p>
         </article>
 
-        <article className="panel chart-panel">
-          <h2>Распределение всего датасета</h2>
-
-          <div className="chart-scroll">
-            <div className="chart-frame">
-              <ResponsiveContainer width="100%" height={300}>
-                <PieChart>
-                  <Pie
-                    data={splitDistribution}
-                    dataKey="value"
-                    nameKey="name"
-                    innerRadius={55}
-                    outerRadius={95}
-                  />
-
-                  <Tooltip />
-                  <Legend />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-
-          <p className="chart-note">
-            Распределение по выборкам независимо от выбранного фильтра.
-          </p>
-        </article>
+        <DatasetSplitChart />
       </div>
     </section>
   );
